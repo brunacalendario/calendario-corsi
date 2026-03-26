@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Il Portolano – Calendario Corsi 2026–2027</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blu:#1A5276;--blu2:#2471A3;--oro:#C8A400;--rosso:#C0392B;
+  --bg:#F0F4F8;--white:#fff;--border:#D5D8DC;
+  --text:#1C2833;--grey:#717D7E;--hover:#EBF5FB;
+  --oggi-bg:#FEF9E7;--festa-bg:#FDECEA;
+}
+body{font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* ── HEADER ── */
+.header{background:var(--blu);color:#fff;padding:12px 20px;display:flex;
+  align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  box-shadow:0 3px 10px rgba(0,0,0,.25)}
+.school h1{font-size:1.25rem;font-weight:800;letter-spacing:1.5px}
+.school p{font-size:.75rem;opacity:.75;margin-top:1px}
+.nav-row{display:flex;align-items:center;gap:8px}
+.btn-nav{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);
+  color:#fff;padding:6px 13px;border-radius:6px;cursor:pointer;font-size:1rem;
+  transition:background .15s}
+.btn-nav:hover{background:rgba(255,255,255,.28)}
+.month-lbl{font-size:1.1rem;font-weight:700;min-width:190px;text-align:center}
+.right-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.year-pills{display:flex;gap:4px}
+.ypill{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);
+  color:#fff;padding:4px 11px;border-radius:20px;cursor:pointer;font-size:.75rem;
+  transition:all .15s}
+.ypill.on{background:var(--oro);border-color:var(--oro);color:#111;font-weight:700}
+.btn-add{background:var(--oro);border:none;color:#111;padding:7px 16px;
+  border-radius:7px;cursor:pointer;font-weight:700;font-size:.85rem;
+  transition:filter .15s;white-space:nowrap}
+.btn-add:hover{filter:brightness(1.08)}
+.btn-today{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);
+  color:#fff;padding:6px 10px;border-radius:6px;cursor:pointer;font-size:.75rem}
+
+/* ── INFO BAR ── */
+.infobar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;
+  padding:7px 20px;max-width:1500px;margin:0 auto;font-size:.76rem;color:var(--grey)}
+.infobar strong{color:var(--blu2)}
+.infobar .tip{margin-left:auto;opacity:.7;font-size:.7rem}
+
+/* ── LEGEND ── */
+.legend{display:flex;flex-wrap:wrap;gap:6px;padding:4px 20px 8px;
+  max-width:1500px;margin:0 auto}
+.litem{display:flex;align-items:center;gap:5px;font-size:.72rem;padding:3px 9px;
+  border-radius:20px;border:1.5px solid transparent;cursor:pointer;transition:all .15s;
+  user-select:none}
+.litem:hover{border-color:var(--border);background:#fff}
+.litem.off{opacity:.3}
+.litem-riepilogo{background:none;border:none;cursor:pointer;font-size:.72rem;
+  color:var(--blu2);padding:2px 5px;border-radius:4px;margin-left:2px;opacity:.6;transition:opacity .15s}
+.litem-riepilogo:hover{opacity:1;background:#EBF5FB}
+.riep-corso{border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:10px}
+.riep-corso-title{font-weight:700;font-size:.9rem;color:var(--blu);margin-bottom:8px}
+.riep-date-grid{display:flex;flex-wrap:wrap;gap:5px}
+.riep-badge{background:var(--bg);border:1px solid var(--border);border-radius:5px;
+  padding:3px 9px;font-size:.75rem}
+.riep-badge.festa{border-color:var(--rosso);color:var(--rosso)}
+.riep-badge.passato{opacity:.45;text-decoration:line-through}
+.ldot{width:11px;height:11px;border-radius:3px;flex-shrink:0}
+.lfesta{display:flex;align-items:center;gap:5px;font-size:.72rem;
+  color:var(--rosso);padding:3px 9px}
+.lfesta-dot{width:11px;height:11px;border-radius:3px;
+  background:var(--festa-bg);border:1.5px solid var(--rosso)}
+
+/* ── CALENDAR WRAPPER ── */
+.cal-wrap{padding:0 16px 20px;max-width:1500px;margin:0 auto}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;
+  background:var(--border);border:1.5px solid var(--border);
+  border-radius:10px;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.09)}
+.dh{background:var(--blu);color:#fff;text-align:center;padding:8px 0;
+  font-weight:700;font-size:.8rem;letter-spacing:.4px}
+.dh.we{background:#154360}
+
+/* ── DAY CELLS ── */
+.cell{background:#fff;min-height:115px;padding:6px;position:relative;transition:background .1s}
+.cell:hover{background:var(--hover)}
+.cell.empty{background:#F8F9FA;opacity:.45;pointer-events:none}
+.cell.oggi{background:var(--oggi-bg)}
+.cell.festa{background:var(--festa-bg)}
+.cell.we-day{background:#FAFBFC}
+.cell.oggi.we-day,.cell.oggi{background:var(--oggi-bg)}
+.dnum{font-size:.82rem;font-weight:600;color:var(--grey);margin-bottom:2px;line-height:1}
+.dnum-today{background:var(--blu);color:#fff;width:23px;height:23px;border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700}
+.festa-lbl{font-size:.62rem;color:var(--rosso);font-weight:700;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px;line-height:1.2}
+.pill{display:block;padding:2px 6px;border-radius:4px;font-size:.66rem;font-weight:600;
+  color:#fff;margin-bottom:2px;cursor:pointer;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;transition:filter .1s;line-height:1.4}
+.pill:hover{filter:brightness(.82)}
+.pill.promo{background:none !important;color:#E67E22;border:1.5px dashed #E67E22;
+  font-weight:500;font-size:.62rem;opacity:.85}
+
+/* ── MODALS ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);
+  z-index:200;align-items:center;justify-content:center;padding:16px}
+.overlay.open{display:flex}
+.mbox{background:#fff;border-radius:12px;padding:26px;max-width:590px;width:100%;
+  max-height:92vh;overflow-y:auto;box-shadow:0 10px 50px rgba(0,0,0,.28);position:relative}
+.mtitle{font-size:1.05rem;font-weight:800;color:var(--blu);margin-bottom:18px;padding-right:28px}
+.mclose{position:absolute;top:14px;right:14px;background:none;border:none;
+  font-size:1.3rem;cursor:pointer;color:var(--grey);line-height:1;padding:2px 6px;border-radius:4px}
+.mclose:hover{background:var(--border)}
+
+/* ── FORM ── */
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.fg{display:flex;flex-direction:column;gap:3px}
+.fg.full{grid-column:1/-1}
+.fg label{font-size:.72rem;font-weight:700;color:var(--grey);
+  text-transform:uppercase;letter-spacing:.4px}
+.fg input,.fg select,.fg textarea{padding:8px 10px;border:1.5px solid var(--border);
+  border-radius:6px;font-size:.88rem;font-family:inherit;transition:border-color .15s}
+.fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:var(--blu2)}
+.fg textarea{resize:vertical;min-height:58px}
+.mfooter{display:flex;gap:9px;justify-content:flex-end;margin-top:20px;
+  padding-top:14px;border-top:1px solid var(--border)}
+.btn-p{background:var(--blu);color:#fff;border:none;padding:8px 20px;
+  border-radius:6px;cursor:pointer;font-weight:700;font-size:.87rem}
+.btn-p:hover{background:var(--blu2)}
+.btn-s{background:none;border:1.5px solid var(--border);color:var(--text);
+  padding:8px 18px;border-radius:6px;cursor:pointer;font-size:.87rem}
+.btn-d{background:none;border:1.5px solid #E74C3C;color:#E74C3C;
+  padding:8px 18px;border-radius:6px;cursor:pointer;font-size:.87rem;margin-right:auto}
+.btn-d:hover{background:#E74C3C;color:#fff}
+
+/* ── VIEW MODAL ── */
+.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:14px}
+.vi{display:flex;flex-direction:column;gap:2px}
+.vi.full{grid-column:1/-1}
+.vi label{font-size:.7rem;font-weight:700;color:var(--grey);
+  text-transform:uppercase;letter-spacing:.4px}
+.vi span{font-size:.88rem}
+.type-tag{display:inline-block;padding:3px 11px;border-radius:20px;
+  font-size:.78rem;font-weight:700;color:#fff}
+.mtg-list{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.mbadge{background:var(--bg);border:1px solid var(--border);border-radius:4px;
+  padding:2px 8px;font-size:.73rem}
+.mbadge.past{opacity:.5;text-decoration:line-through}
+.mbadge.hol{border-color:var(--rosso);color:var(--rosso)}
+
+/* ── PRINT ── */
+@media print{
+  .header,.infobar,.legend,.btn-add,.nav-row,.right-row{display:none!important}
+  .cal-wrap{padding:0}
+  .cell{min-height:80px}
+  .overlay{display:none!important}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="school">
+    <h1>IL PORTOLANO</h1>
+    <p>Scuola di Scrittura · Treviso</p>
+  </div>
+  <div class="nav-row">
+    <button class="btn-nav" onclick="go(-1)">&#8592;</button>
+    <div class="month-lbl" id="mlbl"></div>
+    <button class="btn-nav" onclick="go(1)">&#8594;</button>
+    <button class="btn-today" onclick="goToday()">Oggi</button>
+  </div>
+  <div class="right-row">
+    <div class="year-pills">
+      <button class="ypill" id="ya" onclick="setY('a')">Tutti</button>
+      <button class="ypill" id="y1" onclick="setY('1')">2025–26</button>
+      <button class="ypill" id="y2" onclick="setY('2')">2026–27</button>
+    </div>
+    <button class="btn-add" onclick="exportIcal()" title="Esporta in Google Calendar">📅 Esporta</button>
+    <button class="btn-add" onclick="openAdd()">+ Nuovo corso</button>
+  </div>
+</header>
+
+<div class="infobar" id="infobar"></div>
+<div class="legend" id="legend"></div>
+
+<!-- CALENDAR -->
+<div class="cal-wrap">
+  <div class="cal-grid" id="grid"></div>
+</div>
+
+<!-- ADD/EDIT MODAL -->
+<div class="overlay" id="editOv">
+  <div class="mbox">
+    <div class="mtitle" id="etitle">Nuovo corso</div>
+    <button class="mclose" onclick="closeOv('editOv')">&times;</button>
+    <form id="eform" onsubmit="saveC(event)">
+      <div class="fgrid">
+        <div class="fg full">
+          <label>Titolo del corso *</label>
+          <input name="title" required placeholder="Es. Scrittura Narrativa – Livello Base">
+        </div>
+        <div class="fg">
+          <label>Tipo di corso</label>
+          <select name="type">
+            <option value="SN">Scrittura Narrativa</option>
+            <option value="SNeur">Scrittura Neuronarrativa</option>
+            <option value="ED">Editing</option>
+            <option value="SA">Scrittura Autobiografica</option>
+            <option value="SP">Scrittura e Psicologia Positiva</option>
+            <option value="SC">Sceneggiatura</option>
+            <option value="AP">Autopubblicazione</option>
+            <option value="AI">AI per Scrittori</option>
+            <option value="LT">Lettura</option>
+            <option value="ALTRO">Altro</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>Docente</label>
+          <input name="docente" placeholder="Nome cognome">
+        </div>
+        <div class="fg">
+          <label>Data primo incontro *</label>
+          <input type="date" name="startDate" required>
+        </div>
+        <div class="fg">
+          <label>N° incontri</label>
+          <input type="number" name="meetings" min="1" max="60" value="6">
+        </div>
+        <div class="fg">
+          <label>Frequenza</label>
+          <select name="freq">
+            <option value="weekly">Settimanale</option>
+            <option value="biweekly">Ogni 2 settimane</option>
+            <option value="single">Incontro singolo</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>Orario inizio</label>
+          <input type="time" name="timeS" value="18:00">
+        </div>
+        <div class="fg">
+          <label>Orario fine</label>
+          <input type="time" name="timeE" value="20:00">
+        </div>
+        <div class="fg">
+          <label>Modalità</label>
+          <select name="modalita">
+            <option value="Presenza">In presenza</option>
+            <option value="Online">Online (sincrono)</option>
+            <option value="On demand">On demand</option>
+            <option value="Ibrido">Ibrido</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>Luogo / Aula</label>
+          <input name="luogo" placeholder="Es. Sede Il Portolano">
+        </div>
+        <div class="fg">
+          <label>Destinatari</label>
+          <input name="dest" placeholder="Es. Principianti, adulti…">
+        </div>
+        <div class="fg">
+          <label>Posti disponibili</label>
+          <input type="number" name="posti" min="1" placeholder="Es. 12">
+        </div>
+        <div class="fg">
+          <label>Costo (€)</label>
+          <input name="costo" placeholder="Es. 180">
+        </div>
+        <div class="fg full">
+          <label>Note</label>
+          <textarea name="note" placeholder="Descrizione, link iscrizioni, ecc."></textarea>
+        </div>
+        <div class="fg full" style="background:#EBF5FB;border-radius:8px;padding:12px;border:1.5px solid #AED6F1">
+          <label style="color:#1A5276">📅 Date personalizzate (opzionale)</label>
+          <textarea name="customDatesInput" rows="3"
+            placeholder="Inserisci le date una per riga o separate da virgola, in formato GG/MM/AAAA&#10;Es:&#10;15/01/2027&#10;22/01/2027&#10;29/01/2027&#10;&#10;Se compilato, sovrascrive il calcolo automatico degli incontri."></textarea>
+          <span style="font-size:.7rem;color:#2471A3;margin-top:4px;display:block">
+            💡 Lascia vuoto per usare il calcolo automatico (Data primo incontro + frequenza).
+            Compila questo campo se vuoi date specifiche non settimanali.
+          </span>
+        </div>
+      </div>
+      <div class="mfooter">
+        <button type="button" class="btn-d" id="delBtn" onclick="delC()" style="display:none">Elimina</button>
+        <button type="button" class="btn-s" onclick="closeOv('editOv')">Annulla</button>
+        <button type="submit" class="btn-p">Salva</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- VIEW MODAL -->
+<div class="overlay" id="viewOv">
+  <div class="mbox" id="viewBox"></div>
+</div>
+
+<!-- RIEPILOGO MODAL -->
+<div class="overlay" id="riepOv">
+  <div class="mbox" style="max-width:680px">
+    <div class="mtitle" id="riepTitle">Riepilogo date</div>
+    <button class="mclose" onclick="closeOv('riepOv')">&times;</button>
+    <div id="riepBody"></div>
+    <div class="mfooter">
+      <button class="btn-s" onclick="closeOv('riepOv')">Chiudi</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// COSTANTI
+// ═══════════════════════════════════════════════
+const MESI = ['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno',
+              'Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
+const GIORNI = ['Lun','Mar','Mer','Gio','Ven','Sab','Dom'];
+
+const FESTIVITA = {
+  '2025-11-01':'Ognissanti','2025-12-08':'Immacolata','2025-12-25':'Natale',
+  '2025-12-26':'S. Stefano','2026-01-01':'Capodanno','2026-01-06':'Epifania',
+  '2026-04-05':'Pasqua','2026-04-06':'Pasquetta','2026-04-25':'Liberazione',
+  '2026-04-27':'S. Liberale ★','2026-05-01':'Festa Lavoro',
+  '2026-06-02':'Rep. Italiana','2026-08-15':'Ferragosto',
+  '2026-11-01':'Ognissanti','2026-12-08':'Immacolata','2026-12-25':'Natale',
+  '2026-12-26':'S. Stefano','2027-01-01':'Capodanno','2027-01-06':'Epifania',
+  '2027-03-28':'Pasqua','2027-03-29':'Pasquetta','2027-04-25':'Liberazione',
+  '2027-04-27':'S. Liberale ★','2027-05-01':'Festa Lavoro',
+  '2027-06-02':'Rep. Italiana','2027-08-15':'Ferragosto'
+};
+
+const TIPI = {
+  SN:    {label:'Scrittura Narrativa',       color:'#2471A3'},
+  SNeur: {label:'Scrittura Neuronarrativa',   color:'#1A5276'},
+  ED:    {label:'Editing',                    color:'#0E7A6B'},
+  SA:    {label:'Scrittura Autobiografica',    color:'#7D3C98'},
+  SP:    {label:'Scritt. Psicologia Positiva', color:'#B03A2E'},
+  SC:    {label:'Sceneggiatura',              color:'#D35400'},
+  AP:    {label:'Autopubblicazione',          color:'#A04000'},
+  AI:    {label:'AI per Scrittori',           color:'#1A7341'},
+  LT:    {label:'Lettura',                    color:'#B7160D'},
+  PS:    {label:'Promo Social',               color:'#E67E22'},
+  ALTRO: {label:'Altro',                      color:'#616A6B'}
+};
+
+// ═══════════════════════════════════════════════
+// CORSI DI IL PORTOLANO
+// Anni accademici 2025-2026 e 2026-2027
+// ═══════════════════════════════════════════════
+const CORSI_DEFAULT = [
+  {
+    id:'corso-base-sn', title:'Corso Base – Scrittura Narrativa', type:'SN',
+    docente:'Antonio Varchetta', dest:'Principianti', luogo:'Palazzo Podestà, Treviso',
+    posti:'12 (min 10)', costo:'240€', modalita:'Presenza',
+    note:'6 incontri il martedì sera.',
+    startDate:'2026-09-15', meetings:6, freq:'weekly', timeS:'18:00', timeE:'20:00',
+    customDates:['2026-09-15','2026-09-22','2026-09-29','2026-10-06','2026-10-13','2026-10-20']
+  },
+  {
+    id:'autobiografia-jung', title:'Autobiografia – Metodo Jung', type:'SA',
+    docente:'Monica Mantovani', dest:'Adulti', luogo:'Palazzo Podestà, Treviso',
+    posti:'12 (min 10)', costo:'120€', modalita:'Presenza',
+    note:'4 giornate intere: mattina 10:00–13:00, pausa pranzo, pomeriggio 14:00–17:00.',
+    startDate:'2026-09-26', meetings:4, freq:'single', timeS:'10:00', timeE:'17:00',
+    customDates:['2026-09-26','2026-10-10','2026-10-24','2026-11-07']
+  },
+  {
+    id:'trasporto-narrativo', title:'Trasporto Narrativo', type:'SN',
+    docente:'Bruna Graziani', dest:'', luogo:'Palazzo Podestà, Treviso',
+    posti:'12 (min 10)', costo:'320€', modalita:'Presenza',
+    note:'8 incontri serali il giovedì. Tecniche avanzate di narrazione.',
+    startDate:'2026-10-15', meetings:8, freq:'weekly', timeS:'18:00', timeE:'20:00',
+    customDates:['2026-10-15','2026-10-22','2026-10-29','2026-11-05','2026-11-12','2026-11-19','2026-11-26','2026-12-03']
+  },
+  {
+    id:'ai-scrittori', title:'AI per Scrittori', type:'AI',
+    docente:'Elio Ferrara', dest:'Appassionati di tecnologia', luogo:'Palazzo Podestà, Treviso',
+    posti:'12 (min 10)', costo:'160€', modalita:'Presenza',
+    note:'4 incontri serali il venerdì. Intelligenza artificiale applicata alla scrittura creativa.',
+    startDate:'2026-11-13', meetings:4, freq:'weekly', timeS:'18:00', timeE:'20:00',
+    customDates:['2026-11-13','2026-11-20','2026-11-27','2026-12-04']
+  },
+  {
+    id:'idea-romanzo', title:'Dall\'Idea al Romanzo', type:'SN',
+    docente:'Bruna Graziani', dest:'Scrittori aspiranti', luogo:'Palazzo Podestà, Treviso',
+    posti:'12 (min 10)', costo:'320€', modalita:'Presenza',
+    note:'8 incontri serali il giovedì. Dalla concettualizzazione alla stesura finale.',
+    startDate:'2027-01-14', meetings:8, freq:'weekly', timeS:'18:00', timeE:'20:00',
+    customDates:['2027-01-14','2027-01-21','2027-01-28','2027-02-04','2027-02-11','2027-02-18','2027-02-25','2027-03-04']
+  },
+  {
+    id:'sceneggiatura', title:'Sceneggiatura', type:'SC',
+    docente:'Lidia Bianchini', dest:'Appassionati di cinema e teatro', luogo:'Palazzo Podestà, Treviso',
+    posti:'12 (min 10)', costo:'240€', modalita:'Presenza',
+    note:'6 incontri serali il venerdì. Scrittura per cinema, teatro e serialità.',
+    startDate:'2027-02-12', meetings:6, freq:'weekly', timeS:'18:00', timeE:'20:00',
+    customDates:['2027-02-12','2027-02-19','2027-02-26','2027-03-05','2027-03-12','2027-03-19']
+  },
+  {
+    id:'quattro-sabati', title:'I Quattro Sabati – Lettura e Scrittura', type:'LT',
+    docente:'Bruna Graziani + DA DEFINIRE', dest:'Adulti di tutte le età', luogo:'DA DEFINIRE (quartiere)',
+    posti:'12 (min 10)', costo:'240€', modalita:'Presenza',
+    note:'4 sabati mattina. Laboratorio di lettura e scrittura in quartiere.',
+    startDate:'2027-02-20', meetings:4, freq:'weekly', timeS:'10:00', timeE:'13:00',
+    customDates:['2027-02-20','2027-03-06','2027-03-13','2027-03-20']
+  },
+  {
+    id:'editing', title:'Corso Editing', type:'ED',
+    docente:'Bruna Graziani', dest:'Scrittori che desiderano perfezionare il testo', luogo:'Palazzo Podestà, Treviso',
+    posti:'12 (min 10)', costo:'320€', modalita:'Presenza',
+    note:'8 incontri serali il giovedì. Revisione, correzione e perfezionamento del testo narrativo.',
+    startDate:'2027-04-01', meetings:8, freq:'weekly', timeS:'18:00', timeE:'20:00',
+    customDates:['2027-04-01','2027-04-08','2027-04-15','2027-04-22','2027-04-29','2027-05-06','2027-05-13','2027-05-20']
+  }
+];
+
+// ═══════════════════════════════════════════════
+// STATO
+// ═══════════════════════════════════════════════
+let corsi     = caricaCorsi();
+let anno      = 2026;
+let mese      = 8;          // 0-based: 8 = settembre
+let filtroY   = 'a';        // 'a'=tutti, '1'=2025-26, '2'=2026-27
+let filtriTipo = new Set(Object.keys(TIPI));
+let editId    = null;
+
+function caricaCorsi() {
+  try {
+    const s = localStorage.getItem('portolano_v2');
+    if (s) return JSON.parse(s);
+  } catch(e){}
+  return CORSI_DEFAULT.map(c => ({...c}));
+}
+function salvaCorsi() {
+  try { localStorage.setItem('portolano_v2', JSON.stringify(corsi)); } catch(e){}
+}
+
+// ═══════════════════════════════════════════════
+// UTILITÀ DATE
+// ═══════════════════════════════════════════════
+function parseD(s) {
+  const [y,m,d] = s.split('-').map(Number);
+  return new Date(y, m-1, d);
+}
+function fmtD(d) {
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function fmtLeggibile(s) {
+  const d = parseD(s);
+  const gg = ['Dom','Lun','Mar','Mer','Gio','Ven','Sab'];
+  return `${gg[d.getDay()]} ${d.getDate()} ${MESI[d.getMonth()].slice(0,3)} ${d.getFullYear()}`;
+}
+function oggiStr() { return fmtD(new Date()); }
+
+function getDate(corso) {
+  // Se ci sono date personalizzate, usa quelle
+  if (corso.customDates && corso.customDates.length > 0) {
+    return corso.customDates;
+  }
+  const date = [];
+  const start = parseD(corso.startDate);
+  const n = parseInt(corso.meetings) || 1;
+  if (corso.freq === 'single') {
+    date.push(corso.startDate);
+  } else {
+    const step = corso.freq === 'biweekly' ? 14 : 7;
+    let d = new Date(start);
+    for (let i = 0; i < n; i++) {
+      date.push(fmtD(d));
+      d.setDate(d.getDate() + step);
+    }
+  }
+  return date;
+}
+
+function anniAccademico(dateStr) {
+  // Returns 1 (2025-26) or 2 (2026-27) or 0 (other)
+  const d = parseD(dateStr);
+  const y = d.getFullYear(), m = d.getMonth();
+  const acStart = (m >= 8) ? y : y - 1;
+  if (acStart === 2025) return 1;
+  if (acStart === 2026) return 2;
+  return 0;
+}
+
+// Genera corsi virtuali "Promo Social" — 2 mesi prima dell'inizio, ogni 4 giorni
+function getPromoCorsi() {
+  return corsi.map(c => {
+    const start = parseD(c.startDate);
+    const promoStart = new Date(start);
+    promoStart.setMonth(promoStart.getMonth() - 2);
+    const dates = [];
+    let d = new Date(promoStart);
+    while (fmtD(d) < c.startDate) {
+      dates.push(fmtD(d));
+      d.setDate(d.getDate() + 4);
+    }
+    return {
+      id: 'promo-' + c.id,
+      title: '📣 Promo Social – ' + c.title,
+      type: 'PS',
+      docente: '',
+      startDate: fmtD(promoStart),
+      meetings: dates.length,
+      freq: 'custom',
+      timeS: '', timeE: '',
+      modalita: 'Social Media',
+      luogo: 'Instagram / Facebook',
+      dest: '', posti: '', costo: '',
+      note: `Post promozionale per "${c.title}". Ogni 4 giorni, 2 mesi prima dell\'inizio.`,
+      customDates: dates,
+      _corsoRef: c  // riferimento al corso originale
+    };
+  });
+}
+
+function eventiPerGiorno(dateStr) {
+  const lista = [];
+  const promoCorsi = filtriTipo.has('PS') ? getPromoCorsi() : [];
+  const tuttiCorsi = [...corsi, ...promoCorsi];
+  for (const c of tuttiCorsi) {
+    if (!filtriTipo.has(c.type)) continue;
+    // Per i promo non applicare il filtro anno (possono cadere in estate)
+    if (filtroY !== 'a' && c.type !== 'PS') {
+      const ac = anniAccademico(dateStr);
+      if (filtroY === '1' && ac !== 1) continue;
+      if (filtroY === '2' && ac !== 2) continue;
+    }
+    if (getDate(c).includes(dateStr)) lista.push(c);
+  }
+  return lista;
+}
+
+// ═══════════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════════
+function render() {
+  renderHeader();
+  renderCalendario();
+  renderLegenda();
+  renderInfo();
+}
+
+function renderHeader() {
+  document.getElementById('mlbl').textContent = `${MESI[mese]} ${anno}`;
+}
+
+function renderCalendario() {
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+
+  // Intestazioni giorni
+  GIORNI.forEach((g, i) => {
+    const el = document.createElement('div');
+    el.className = 'dh' + (i >= 5 ? ' we' : '');
+    el.textContent = g;
+    grid.appendChild(el);
+  });
+
+  const primoGiorno = new Date(anno, mese, 1);
+  const ultimoGiorno = new Date(anno, mese + 1, 0).getDate();
+  const oggi = oggiStr();
+
+  // Offset lunedì: JS dom=0,lun=1,...sab=6 → nostra lun=0,...dom=6
+  let offset = primoGiorno.getDay();
+  offset = offset === 0 ? 6 : offset - 1;
+
+  // Celle vuote prima
+  for (let i = 0; i < offset; i++) {
+    const el = document.createElement('div');
+    el.className = 'cell empty';
+    grid.appendChild(el);
+  }
+
+  for (let g = 1; g <= ultimoGiorno; g++) {
+    const ds = `${anno}-${String(mese+1).padStart(2,'0')}-${String(g).padStart(2,'0')}`;
+    const ev = eventiPerGiorno(ds);
+    const festa = FESTIVITA[ds];
+    const isOggi = ds === oggi;
+    const dow = (offset + g - 1) % 7; // 0=lun...6=dom
+
+    const cell = document.createElement('div');
+    let cls = 'cell';
+    if (isOggi) cls += ' oggi';
+    else if (festa) cls += ' festa';
+    if (dow >= 5) cls += ' we-day';
+    cell.className = cls;
+
+    // Numero giorno
+    const nd = document.createElement('div');
+    nd.className = 'dnum';
+    if (isOggi) {
+      nd.innerHTML = `<span class="dnum-today">${g}</span>`;
+    } else {
+      nd.textContent = g;
+      if (dow >= 5) nd.style.color = '#5D6D7E';
+    }
+    cell.appendChild(nd);
+
+    // Festività
+    if (festa) {
+      const fl = document.createElement('div');
+      fl.className = 'festa-lbl';
+      fl.textContent = '🔴 ' + festa;
+      cell.appendChild(fl);
+    }
+
+    // Pills corsi
+    ev.forEach(c => {
+      const pill = document.createElement('div');
+      const isPromo = c.type === 'PS';
+      pill.className = 'pill' + (isPromo ? ' promo' : '');
+      if (!isPromo) pill.style.background = (TIPI[c.type] || TIPI.ALTRO).color;
+      const dates = getDate(c);
+      const n = dates.indexOf(ds) + 1;
+      const tot = dates.length;
+      if (isPromo) {
+        pill.textContent = c.title + ` (${n}/${tot})`;
+        pill.title = `${c.title} · Post ${n} di ${tot} · Clicca per il corso`;
+        pill.onclick = e => { e.stopPropagation(); openView(c._corsoRef.id, ds); };
+      } else {
+        pill.textContent = c.title + (tot > 1 ? ` (${n}/${tot})` : '');
+        pill.title = `${c.title} | ${c.timeS}–${c.timeE} | ${(TIPI[c.type]||TIPI.ALTRO).label}`;
+        pill.onclick = e => { e.stopPropagation(); openView(c.id, ds); };
+      }
+      cell.appendChild(pill);
+    });
+
+    grid.appendChild(cell);
+  }
+
+  // Celle vuote dopo
+  const totCelle = offset + ultimoGiorno;
+  const resto = totCelle % 7;
+  if (resto !== 0) {
+    for (let i = 0; i < 7 - resto; i++) {
+      const el = document.createElement('div');
+      el.className = 'cell empty';
+      grid.appendChild(el);
+    }
+  }
+}
+
+function renderLegenda() {
+  const bar = document.getElementById('legend');
+  bar.innerHTML = '';
+
+  // Festività
+  const fi = document.createElement('div');
+  fi.className = 'lfesta';
+  fi.innerHTML = '<div class="lfesta-dot"></div>Festività (★ = patrono Treviso)';
+  bar.appendChild(fi);
+
+  const sep = document.createElement('div');
+  sep.style.cssText = 'width:1px;background:#ccc;height:18px;margin:0 4px;flex-shrink:0';
+  bar.appendChild(sep);
+
+  const usati = new Set([...corsi.map(c => c.type), 'PS']);
+  Object.entries(TIPI).forEach(([k, v]) => {
+    if (!usati.has(k)) return;
+    const el = document.createElement('div');
+    el.className = 'litem' + (filtriTipo.has(k) ? '' : ' off');
+    el.innerHTML = `<div class="ldot" style="background:${v.color}"></div>${v.label}`;
+    el.title = 'Clicca per mostrare/nascondere';
+    el.onclick = () => toggleTipo(k);
+    // Bottone riepilogo date (non per Promo Social)
+    if (k !== 'PS') {
+      const btn = document.createElement('button');
+      btn.className = 'litem-riepilogo';
+      btn.textContent = '📋';
+      btn.title = 'Vedi tutte le date';
+      btn.onclick = (e) => { e.stopPropagation(); openRiepilogo(k); };
+      el.appendChild(btn);
+    }
+    bar.appendChild(el);
+  });
+}
+
+function openRiepilogo(tipo) {
+  const oggi = oggiStr();
+  const tipo_info = TIPI[tipo] || TIPI.ALTRO;
+  const corsiTipo = corsi.filter(c => c.type === tipo);
+
+  document.getElementById('riepTitle').innerHTML =
+    `<span style="display:inline-block;width:12px;height:12px;border-radius:3px;
+      background:${tipo_info.color};margin-right:8px;vertical-align:middle"></span>
+     Riepilogo – ${tipo_info.label}`;
+
+  if (corsiTipo.length === 0) {
+    document.getElementById('riepBody').innerHTML = '<p style="color:var(--grey)">Nessun corso trovato.</p>';
+  } else {
+    document.getElementById('riepBody').innerHTML = corsiTipo.map(c => {
+      const dates = getDate(c);
+      const badges = dates.map(d => {
+        const festa = FESTIVITA[d];
+        let cls = 'riep-badge';
+        if (d < oggi) cls += ' passato';
+        if (festa) cls += ' festa';
+        return `<span class="${cls}" title="${festa ? '⚠️ ' + festa : ''}">${fmtLeggibile(d)}${festa ? ' ⚠️' : ''}</span>`;
+      }).join('');
+      return `
+        <div class="riep-corso">
+          <div class="riep-corso-title">${c.title}
+            <span style="font-weight:400;font-size:.78rem;color:var(--grey);margin-left:8px">
+              ${c.docente || ''} · ${c.timeS}–${c.timeE} · ${dates.length} incontri · ${c.costo || '—'}
+            </span>
+          </div>
+          <div class="riep-date-grid">${badges}</div>
+        </div>`;
+    }).join('');
+  }
+  document.getElementById('riepOv').classList.add('open');
+}
+
+function renderInfo() {
+  const bar = document.getElementById('infobar');
+  const oggi = oggiStr();
+  let incontriMese = 0;
+  const g = new Date(anno, mese + 1, 0).getDate();
+  for (let d = 1; d <= g; d++) {
+    const ds = `${anno}-${String(mese+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    incontriMese += eventiPerGiorno(ds).length;
+  }
+  bar.innerHTML = `
+    <span><strong>${corsi.length}</strong> corsi in archivio</span>
+    <span><strong>${incontriMese}</strong> incontri in ${MESI[mese]}</span>
+    <span class="tip">Clicca su un corso per i dettagli · 📅 Usa "Esporta" per aggiungere a Google Calendar · 📧 Per reminder email: direzione@ilportolano.org</span>
+  `;
+}
+
+// ═══════════════════════════════════════════════
+// NAVIGAZIONE
+// ═══════════════════════════════════════════════
+function go(delta) {
+  mese += delta;
+  if (mese > 11) { mese = 0; anno++; }
+  if (mese < 0)  { mese = 11; anno--; }
+  render();
+}
+function goToday() {
+  const t = new Date();
+  anno = t.getFullYear();
+  mese = t.getMonth();
+  render();
+}
+function setY(f) {
+  filtroY = f;
+  document.querySelectorAll('.ypill').forEach(b => b.classList.remove('on'));
+  document.getElementById('y' + f).classList.add('on');
+  render();
+}
+function toggleTipo(k) {
+  if (filtriTipo.has(k)) filtriTipo.delete(k);
+  else filtriTipo.add(k);
+  render();
+}
+
+// ═══════════════════════════════════════════════
+// MODAL ADD/EDIT
+// ═══════════════════════════════════════════════
+function closeOv(id) {
+  document.getElementById(id).classList.remove('open');
+}
+function openAdd(preData) {
+  editId = null;
+  const f = document.getElementById('eform');
+  f.reset();
+  if (preData) f.startDate.value = preData;
+  document.getElementById('etitle').textContent = 'Nuovo corso';
+  document.getElementById('delBtn').style.display = 'none';
+  document.getElementById('editOv').classList.add('open');
+}
+function openEdit(id) {
+  const c = corsi.find(x => x.id === id);
+  if (!c) return;
+  editId = id;
+  const f = document.getElementById('eform');
+  f.reset();
+  f.title.value    = c.title    || '';
+  f.type.value     = c.type     || 'SN';
+  f.docente.value  = c.docente  || '';
+  f.startDate.value= c.startDate|| '';
+  f.meetings.value = c.meetings || 1;
+  f.freq.value     = c.freq     || 'weekly';
+  f.timeS.value    = c.timeS    || '18:00';
+  f.timeE.value    = c.timeE    || '20:00';
+  f.modalita.value = c.modalita || 'Presenza';
+  f.luogo.value    = c.luogo    || '';
+  f.dest.value     = c.dest     || '';
+  f.posti.value    = c.posti    || '';
+  f.costo.value    = c.costo    || '';
+  f.note.value     = c.note     || '';
+  // Mostra le date personalizzate in formato GG/MM/AAAA
+  if (c.customDates && c.customDates.length > 0) {
+    f.customDatesInput.value = c.customDates.map(d => {
+      const [y,m,g] = d.split('-');
+      return `${g}/${m}/${y}`;
+    }).join('\n');
+  } else {
+    f.customDatesInput.value = '';
+  }
+  document.getElementById('etitle').textContent = 'Modifica corso';
+  document.getElementById('delBtn').style.display = 'block';
+  closeOv('viewOv');
+  document.getElementById('editOv').classList.add('open');
+}
+function parseCustomDates(raw) {
+  if (!raw || !raw.trim()) return null;
+  const lines = raw.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+  const dates = [];
+  for (const s of lines) {
+    // Accetta GG/MM/AAAA o GG-MM-AAAA o AAAA-MM-GG
+    const parts = s.split(/[\/\-\.]/);
+    if (parts.length === 3) {
+      let g, m, y;
+      if (parts[0].length === 4) { [y,m,g] = parts; }
+      else { [g,m,y] = parts; }
+      if (y && m && g) {
+        const ds = `${y.trim()}-${m.trim().padStart(2,'0')}-${g.trim().padStart(2,'0')}`;
+        if (!isNaN(parseD(ds))) dates.push(ds);
+      }
+    }
+  }
+  return dates.length > 0 ? dates.sort() : null;
+}
+function saveC(e) {
+  e.preventDefault();
+  const f = e.target;
+  const customDates = parseCustomDates(f.customDatesInput.value);
+  const data = {
+    id:          editId || 'c' + Date.now(),
+    title:       f.title.value.trim(),
+    type:        f.type.value,
+    docente:     f.docente.value.trim(),
+    startDate:   f.startDate.value,
+    meetings:    parseInt(f.meetings.value) || 1,
+    freq:        f.freq.value,
+    timeS:       f.timeS.value,
+    timeE:       f.timeE.value,
+    modalita:    f.modalita.value,
+    luogo:       f.luogo.value.trim(),
+    dest:        f.dest.value.trim(),
+    posti:       f.posti.value.trim(),
+    costo:       f.costo.value.trim(),
+    note:        f.note.value.trim(),
+    customDates: customDates || undefined
+  };
+  if (editId) {
+    const idx = corsi.findIndex(c => c.id === editId);
+    if (idx !== -1) corsi[idx] = data;
+  } else {
+    corsi.push(data);
+  }
+  salvaCorsi();
+  closeOv('editOv');
+  render();
+}
+function delC() {
+  if (!editId) return;
+  if (!confirm('Eliminare definitivamente questo corso?')) return;
+  corsi = corsi.filter(c => c.id !== editId);
+  salvaCorsi();
+  closeOv('editOv');
+  render();
+}
+
+// ═══════════════════════════════════════════════
+// MODAL VISUALIZZAZIONE CORSO
+// ═══════════════════════════════════════════════
+function openView(id, ds) {
+  const c = corsi.find(x => x.id === id);
+  if (!c) return;
+  const tipo = TIPI[c.type] || TIPI.ALTRO;
+  const dates = getDate(c);
+  const oggi = oggiStr();
+
+  const badgesHTML = dates.map(d => {
+    const h = FESTIVITA[d];
+    let cls = 'mbadge';
+    if (d < oggi) cls += ' past';
+    if (h) cls += ' hol';
+    return `<span class="${cls}" title="${h ? '⚠️ '+h : ''}">${fmtLeggibile(d)}${h ? ' ⚠️' : ''}</span>`;
+  }).join('');
+
+  const rows = [
+    ['Tipo',       `<span class="type-tag" style="background:${tipo.color}">${tipo.label}</span>`],
+    ['Docente',    c.docente    || '—'],
+    ['Orario',     (c.timeS && c.timeE) ? `${c.timeS} – ${c.timeE}` : '—'],
+    ['Modalità',   c.modalita   || '—'],
+    ['Luogo',      c.luogo      || '—'],
+    ['Destinatari',c.dest       || '—'],
+    ['Posti',      c.posti      || '—'],
+    ['Costo',      c.costo      ? '€ ' + c.costo : '—'],
+  ].map(([l,v]) => `<div class="vi"><label>${l}</label><span>${v}</span></div>`).join('');
+
+  document.getElementById('viewBox').innerHTML = `
+    <div class="mtitle" style="padding-right:28px">${c.title}</div>
+    <button class="mclose" onclick="closeOv('viewOv')">&times;</button>
+    <div class="vgrid">${rows}</div>
+    ${c.note ? `<div class="vi full" style="margin-top:12px"><label>Note</label><span>${c.note}</span></div>` : ''}
+    <div style="margin-top:16px">
+      <label style="font-size:.7rem;font-weight:700;color:var(--grey);text-transform:uppercase;letter-spacing:.4px;display:block;margin-bottom:6px">
+        Incontri (${dates.length})
+        <span style="color:var(--rosso);font-size:.68rem;font-weight:400;margin-left:6px">— ⚠️ cade in festività  |  barrato = passato</span>
+      </label>
+      <div class="mtg-list">${badgesHTML}</div>
+    </div>
+    <div class="mfooter">
+      <button class="btn-s" onclick="closeOv('viewOv')">Chiudi</button>
+      <button class="btn-p" onclick="openEdit('${c.id}')">Modifica</button>
+    </div>
+  `;
+  document.getElementById('viewOv').classList.add('open');
+}
+
+// ═══════════════════════════════════════════════
+// EXPORT iCAL PER GOOGLE CALENDAR
+// ═══════════════════════════════════════════════
+function exportIcal() {
+  let ical = `BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Il Portolano//Calendario Corsi//IT
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Il Portolano - Corsi
+X-WR-TIMEZONE:Europe/Rome
+X-WR-CALDESC:Calendario corsi Il Portolano Scuola di Scrittura
+BEGIN:VTIMEZONE
+TZID:Europe/Rome
+BEGIN:STANDARD
+DTSTART:19701025T030000
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+TZNAME:CET
+END:STANDARD
+BEGIN:DAYLIGHT
+DTSTART:19700329T020000
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+TZNAME:CEST
+END:DAYLIGHT
+END:VTIMEZONE
+`;
+
+  for (const c of corsi) {
+    const dates = getDate(c);
+    for (const dateStr of dates) {
+      const d = parseD(dateStr);
+      const startTime = c.timeS ? c.timeS.replace(':', '') : '180000';
+      const endTime = c.timeE ? c.timeE.replace(':', '') : '200000';
+      const dtStart = `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}T${startTime}`;
+      const dtEnd = `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}T${endTime}`;
+
+      ical += `BEGIN:VEVENT
+UID:${c.id}-${dateStr}@ilportolano.org
+DTSTAMP:${new Date().toISOString().replace(/[-:Z]/g,'')}
+DTSTART;TZID=Europe/Rome:${dtStart}
+DTEND;TZID=Europe/Rome:${dtEnd}
+SUMMARY:${c.title}${c.docente ? ' – ' + c.docente : ''}
+DESCRIPTION:${c.note || 'Corso Il Portolano'}
+LOCATION:${c.luogo || 'Palazzo Podestà, Treviso'}
+CATEGORIES:${TIPI[c.type]?.label || 'Corso'}
+STATUS:CONFIRMED
+END:VEVENT
+`;
+    }
+  }
+
+  ical += `END:VCALENDAR`;
+
+  const blob = new Blob([ical], {type: 'text/calendar'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Calendario_Portolano_${new Date().getFullYear()}.ics`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ═══════════════════════════════════════════════
+// CHIUDI OVERLAY CON CLICK ESTERNO / ESC
+// ═══════════════════════════════════════════════
+document.querySelectorAll('.overlay').forEach(ov => {
+  ov.addEventListener('click', e => { if (e.target === ov) ov.classList.remove('open'); });
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape')
+    document.querySelectorAll('.overlay.open').forEach(ov => ov.classList.remove('open'));
+});
+
+// ═══════════════════════════════════════════════
+// AVVIO — apre su settembre 2026
+// ═══════════════════════════════════════════════
+document.getElementById('ya').classList.add('on');
+render();
+</script>
+</body>
+</html>
